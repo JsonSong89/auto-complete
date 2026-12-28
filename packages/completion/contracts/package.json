@@ -1,6 +1,6 @@
 {
   "name": "@auto-complete/shared-spec",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "private": true,
   "description": "Shared schema, templates, language map, and golden fixtures for auto-complete",
   "license": "Apache-2.0",

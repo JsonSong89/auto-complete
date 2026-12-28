@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-28
+
 ### Changed
 
 - `[jetbrains]` Remove all VS Code host/engine/settings-ui code; the repository is now JetBrains-only.
