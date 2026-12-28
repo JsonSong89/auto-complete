@@ -17,8 +17,7 @@ import io.autocomplete.config.AutoCompleteSettingsService
 import io.autocomplete.engine.CompletionOutcome
 import io.autocomplete.i18n.message
 import io.autocomplete.plugin.AutoCompleteAppService
-import io.autocomplete.ui.AcUiEntry
-import io.autocomplete.ui.SettingsWebToolWindowFactory
+import io.autocomplete.ui.AutoCompleteUi
 
 class TriggerCompletionAction :
     AnAction(),
@@ -139,7 +138,7 @@ class SnoozeAction :
     }
 }
 
-/** Open unified Web panel on Settings tab (only product settings entry). */
+/** Open the standard IDE Settings page for Auto Complete. */
 class OpenSettingsAction :
     AnAction(),
     DumbAware {
@@ -151,12 +150,11 @@ class OpenSettingsAction :
 
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
-        AcUiEntry.openSettings(project)
-        SettingsWebToolWindowFactory.show(project, AcUiEntry.TAB_CONFIG)
+        AutoCompleteUi.openSettings(project)
     }
 }
 
-/** Open the same Web panel on Logs tab (no separate Logs tool window). */
+/** Open the Auto Complete Logs tool window. */
 class OpenLogsAction :
     AnAction(),
     DumbAware {
@@ -168,8 +166,7 @@ class OpenLogsAction :
 
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
-        AcUiEntry.openLogs(project)
-        SettingsWebToolWindowFactory.show(project, AcUiEntry.TAB_LOGS)
+        AutoCompleteUi.openLogs(project)
     }
 }
 

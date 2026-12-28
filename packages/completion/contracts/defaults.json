@@ -4,7 +4,6 @@
   "autoTrigger": true,
   "snoozeMinutes": 0,
   "showStatusBar": true,
-  "uiTheme": "auto",
   "activeProfileId": "default",
   "profiles": [
     {
@@ -38,7 +37,6 @@
   "firstLineOnlyWhenMidLine": true,
   "sendFilePath": true,
   "respectGitignore": true,
-  "uiLocale": "auto",
   "ignoreGlobs": [
     "**/.git/**",
     "**/node_modules/**",

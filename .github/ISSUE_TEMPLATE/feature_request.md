@@ -9,10 +9,9 @@ labels: enhancement
 
 ## Proposal
 
-## Host scope
+## Scope
 
-- JetBrains, VS Code, or both?
-- Does this require a shared engine/spec change?
+- Does this require an engine/spec change?
 
 ## Privacy and performance impact
 

@@ -8,7 +8,6 @@ labels: bug
 ## Environment
 
 - Auto Complete version / commit:
-- Host: JetBrains or VS Code
 - IDE name + version:
 - OS:
 - Endpoint type (local Ollama / cloud / other):
@@ -26,4 +25,4 @@ labels: bug
 
 ## Logs and privacy
 
-Paste only relevant lines from the **Auto Complete** logs or VS Code OutputChannel. **Redact API keys, Authorization headers, private endpoints, and private code.** State whether prompt logging or recent-file context was enabled.
+Paste only relevant lines from the **Auto Complete Logs** tool window. **Redact API keys, Authorization headers, private endpoints, and private code.** State whether prompt logging or recent-file context was enabled.

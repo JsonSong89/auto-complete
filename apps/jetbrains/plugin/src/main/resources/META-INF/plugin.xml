@@ -10,28 +10,24 @@
       <li>Bring your own baseUrl / API key / model</li>
       <li>OpenAI-compatible endpoints (Ollama, vLLM, gateways, …)</li>
       <li>Profiles, prompt templates, adaptive debounce and cache</li>
-      <li>One Web panel: Settings + Logs (JCEF)</li>
-      <li>Single-process Kotlin — no VS Code host bridge</li>
+      <li>Native IntelliJ Settings page (Swing) and Logs tool window</li>
+      <li>Single-process Kotlin — no external browser or host bridge</li>
     </ul>
     <p><b>Requires IntelliJ Platform 2024.2+ (build 242+)</b>.
-    Settings use an embedded Web panel (JCEF). On 2026+ enable the bundled
-    <b>Web Browser (JCEF)</b> plugin if the panel is blank. See docs/GUIDE.md.</p>
+    Configure under Settings → Tools → Auto Complete. See docs/GUIDE.md.</p>
     <p>Apache-2.0 open source. Prefer JetBrains Marketplace (or signed ZIP from GitHub Releases).
     Keys stay in the IDE PasswordSafe.</p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
-    <!--
-      Optional: on 2026+ attaches the Web Browser (JCEF) plugin classloader.
-      On 2024.2–2025.x JCEF lives in the platform/JBR — this module id may be absent.
-      Settings UI is JCEF-only; missing JCEF shows a Swing recovery panel (not Web).
-    -->
-    <depends optional="true" config-file="auto-complete-jcef.xml">com.intellij.modules.jcef</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <postStartupActivity implementation="io.autocomplete.plugin.AutoCompleteProjectActivity"/>
 
-        <!-- No applicationConfigurable: single entry = tool window Web UI (Settings | Logs). -->
+        <applicationConfigurable id="io.autocomplete.settings"
+                                 parentId="tools"
+                                 instance="io.autocomplete.ui.AutoCompleteConfigurable"
+                                 displayName="Auto Complete"/>
 
         <inline.completion.provider implementation="io.autocomplete.ide.AutoCompleteInlineProvider"/>
 
@@ -39,9 +35,9 @@
                 id="AutoCompleteStatusBar"
                 implementation="io.autocomplete.ui.AutoCompleteStatusBarFactory"/>
 
-        <toolWindow id="Auto Complete"
-                    anchor="right"
-                    factoryClass="io.autocomplete.ui.SettingsWebToolWindowFactory"
+        <toolWindow id="Auto Complete Logs"
+                    anchor="bottom"
+                    factoryClass="io.autocomplete.ui.LogsToolWindowFactory"
                     icon="/icons/acToolWindow.svg"/>
 
         <notificationGroup id="Auto Complete"

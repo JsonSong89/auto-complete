@@ -1,6 +1,0 @@
-<!--
-  Loaded when com.intellij.modules.jcef is present (2026.x bundled Web Browser plugin).
-  Empty config-file: optional <depends> still attaches the JCEF plugin classloader as a parent.
--->
-<idea-plugin>
-</idea-plugin>

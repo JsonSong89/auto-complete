@@ -65,12 +65,11 @@ intellijPlatform {
               <li>Bring your own baseUrl / API key / model</li>
               <li>OpenAI-compatible endpoints (Ollama, vLLM, gateways, …)</li>
               <li>Profiles, prompt templates, adaptive debounce and cache</li>
-              <li>One Web panel: Settings + Logs (JCEF)</li>
-              <li>Single-process Kotlin — no VS Code host bridge</li>
+              <li>Native IntelliJ Settings page (Swing) and Logs tool window</li>
+              <li>Single-process Kotlin — no external browser or host bridge</li>
             </ul>
             <p><b>Requires IntelliJ Platform 2024.2+ (build 242+)</b>.
-            Settings use an embedded Web panel (JCEF). On 2026+ enable the bundled
-            <b>Web Browser (JCEF)</b> plugin if the panel is blank. See docs/GUIDE.md.</p>
+            Configure under Settings → Tools → Auto Complete. See docs/GUIDE.md.</p>
             <p>Apache-2.0 open source. Prefer JetBrains Marketplace (or signed ZIP from GitHub Releases).
             Keys stay in the IDE PasswordSafe.</p>
             """.trimIndent(),
@@ -134,30 +133,6 @@ intellijPlatform {
     instrumentCode.set(false)
 }
 
-val settingsUiDist = rootProject.layout.projectDirectory.dir("packages/settings/ui/dist")
-val settingsUiResource = layout.projectDirectory.dir("src/main/resources/settings-ui")
-
-val copySettingsUi =
-    tasks.register<Copy>("copySettingsUi") {
-        group = "build"
-        description = "Copy packages/settings/ui/dist into plugin resources for JCEF"
-        from(settingsUiDist)
-        into(settingsUiResource)
-        doFirst {
-            val distIndex = settingsUiDist.asFile.resolve("index.html")
-            if (!distIndex.isFile) {
-                throw GradleException(
-                    "Missing settings-ui build artifact: ${distIndex.absolutePath}. " +
-                        "Run `npm run build:settings-ui` before building the JetBrains plugin.",
-                )
-            }
-            // clean previous bundle so vite hashed assets don't accumulate
-            if (settingsUiResource.asFile.exists()) {
-                settingsUiResource.asFile.deleteRecursively()
-            }
-        }
-    }
-
 tasks {
     withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
         compilerOptions {
@@ -166,15 +141,10 @@ tasks {
         }
     }
 
-    named("processResources") {
-        dependsOn(copySettingsUi)
-    }
-
     // Stable archive name; CI ships only the signed variant for distribution.
     named<Zip>("buildPlugin") {
         archiveBaseName.set("auto-complete")
         archiveVersion.set(pluginVersion)
-        dependsOn(copySettingsUi)
     }
 
     // signPlugin only when CERTIFICATE_CHAIN + PRIVATE_KEY are available (CI secrets / local env).

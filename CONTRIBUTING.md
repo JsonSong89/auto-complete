@@ -2,18 +2,15 @@
 
 [中文](CONTRIBUTING.zh.md) · [English](CONTRIBUTING.md)
 
-Dual-host inline completion: JetBrains (`:core` + `:plugin`) and VS Code (`engine-ts` + extension) share `settings/ui` and `contracts`. Independent implementation — no JB↔VS Code bridge, `kilo serve`, accounts, or Agent/Next Edit.
+JetBrains inline completion plugin (`:core` + `:plugin`). Independent implementation — no external host bridge, `kilo serve`, accounts, or Agent/Next Edit.
 
 ## Develop
 
-Needs **JDK 21** and **Node 18+**. Commands and signing: **[docs/DEV.en.md](docs/DEV.en.md)**.
+Needs **JDK 21**. Commands and signing: **[docs/DEV.en.md](docs/DEV.en.md)**.
 
 ```bash
-npm install
-npm run build:settings-ui
 ./gradlew :core:test :plugin:test
-npm run test:js
-npm run build:js
+./gradlew :plugin:verifyPlugin
 ./scripts/package-local.sh
 ```
 
@@ -23,20 +20,16 @@ npm run build:js
 |---|---|
 | `packages/completion/engine-jvm` | Kotlin engine (`:core`) |
 | `apps/jetbrains/plugin` | JetBrains host |
-| `packages/completion/engine-ts` | TypeScript engine |
-| `apps/vscode/extension` | VS Code host |
-| `packages/settings/ui` | Shared settings UI |
 | `packages/completion/contracts` | Contracts / fixtures |
 
 ## Rules (short)
 
 1. Read `AGENTS.md` and the right doc first (user behaviour → `docs/GUIDE.en.md`; build → `docs/DEV.en.md`).  
-2. Keep engines host-free; no IDE APIs in core packages.  
+2. Keep the engine host-free; no IDE APIs in core packages.  
 3. Keep cancellation and generation checks; settings UI must not call provider HTTP directly.  
-4. Keys only in PasswordSafe / SecretStorage; no secrets, private endpoints, or home paths in the tree (`AGENTS.md`).  
-5. Change shared behaviour on both hosts + fixtures; intentional gaps go under “allowed host gaps” in `docs/DEV.en.md`.  
-6. User-facing changes update Chinese/English user docs (`README` / `GUIDE`).  
-7. Settings UI: dual-host check (JCEF + Webview) per `AGENTS.md`.  
+4. Keys only in PasswordSafe; no secrets, private endpoints, or home paths in the tree (`AGENTS.md`).  
+5. User-facing changes update Chinese/English user docs (`README` / `GUIDE`).  
+6. Settings UI stays plain Swing (no JCEF / embedded browser).
 
 ## PRs
 

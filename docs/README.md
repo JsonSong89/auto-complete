@@ -12,6 +12,6 @@
 | 安全披露 | [SECURITY.zh.md](../SECURITY.zh.md) |
 | 变更记录 | [CHANGELOG.md](../CHANGELOG.md) |
 
-开发规格（非用户）：[contracts](../packages/completion/contracts/README.zh.md) · [UiBridge](../packages/completion/contracts/bridge-protocol.zh.md)
+开发规格（非用户）：[contracts](../packages/completion/contracts/README.zh.md)
 
-文档以当前代码为准；两端均已交付，不要写成「仅 JetBrains」或「VS Code 计划中」。
+文档以当前代码为准。

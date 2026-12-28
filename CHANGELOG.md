@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `[jetbrains]` Remove all VS Code host/engine/settings-ui code; the repository is now JetBrains-only.
+- `[jetbrains]` Replace the JCEF web settings panel with a standard IntelliJ Swing Settings page (Settings → Tools → Auto Complete) and a Swing **Auto Complete Logs** tool window; remove the optional JCEF dependency and `JbUiBridge`/`SettingsUiAssets` stack.
+
 ## [0.2.6] - 2026-11-27
 
 ### Fixed

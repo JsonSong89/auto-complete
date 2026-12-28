@@ -12,6 +12,6 @@ User-facing docs stay **few and focused**. Maintainers have a separate build pag
 | Security | [SECURITY.md](../SECURITY.md) |
 | Changelog | [CHANGELOG.md](../CHANGELOG.md) |
 
-Developer specs (not for end users): [contracts](../packages/completion/contracts/README.md) · [UiBridge](../packages/completion/contracts/bridge-protocol.md)
+Developer specs (not for end users): [contracts](../packages/completion/contracts/README.md)
 
-Docs must match current code. Both hosts ship today.
+Docs must match current code.

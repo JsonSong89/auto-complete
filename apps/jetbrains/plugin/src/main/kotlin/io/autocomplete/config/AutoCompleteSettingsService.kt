@@ -34,23 +34,8 @@ class AutoCompleteSettingsService :
     data class State(
         var enabled: Boolean = true,
         var autoTrigger: Boolean = true,
-        /**
-         * Deprecated: shortcut is owned by IDE Keymap (action [TRIGGER_ACTION_ID]).
-         * Kept only so older settings XML still loads; not written by the UI.
-         */
-        var manualShortcut: String = "ctrl shift SPACE",
         var snoozeUntil: Long = 0,
         var showStatusBar: Boolean = true,
-        /**
-         * Settings panel theme preference: `auto` (follow IDE), `light`, or `dark`.
-         * Does not change the IDE Look and Feel — only the JCEF settings UI.
-         */
-        var uiTheme: String = "auto",
-        /**
-         * Settings panel UI locale: `auto` (follow IDE) or a fixed catalog id
-         * (`en` / `zh` / `ja` / `ko`). Does not change the IDE UI language.
-         */
-        var uiLocale: String = "auto",
         /** Active profile id; empty when no saved profiles. */
         var activeProfileId: String = "",
         /** Named connection profiles (provider / endpoint / model / timeouts…). */

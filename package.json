@@ -1,29 +1,7 @@
 {
-  "name": "auto-complete-monorepo",
+  "name": "auto-complete",
   "private": true,
   "version": "0.2.6",
-  "description": "JetBrains + VS Code dual-host AI inline completion",
-  "license": "Apache-2.0",
-  "workspaces": [
-    "packages/completion/contracts",
-    "packages/completion/engine-ts",
-    "packages/settings/ui",
-    "apps/vscode/extension"
-  ],
-  "scripts": {
-    "test:core-ts": "npm run test -w @auto-complete/core-ts",
-    "test:settings-ui": "npm run test -w @auto-complete/settings-ui",
-    "build:core-ts": "npm run build -w @auto-complete/core-ts",
-    "build:settings-ui": "npm run build -w @auto-complete/settings-ui",
-    "build:vscode": "npm run build -w auto-complete",
-    "build:js": "npm run build:core-ts && npm run build:settings-ui && npm run build:vscode",
-    "test:vscode": "npm run test -w auto-complete",
-    "test:js": "npm run test:core-ts && npm run build:core-ts && npm run build:settings-ui && npm run test:settings-ui && npm run test:vscode",
-    "typecheck:js": "npm run build:core-ts && npm run typecheck -w @auto-complete/core-ts && npm run typecheck -w @auto-complete/settings-ui && npm run typecheck -w auto-complete",
-    "package:local": "bash ./scripts/package-local.sh",
-    "package:vscode": "npm run build:settings-ui && npm run package -w auto-complete"
-  },
-  "engines": {
-    "node": ">=20"
-  }
+  "description": "JetBrains AI inline completion plugin",
+  "license": "Apache-2.0"
 }

@@ -4,7 +4,7 @@
 
 Path: `packages/completion/contracts` · npm: `@auto-complete/shared-spec`
 
-Shared **rules and fixtures** for both engines and the settings UI. Not “every JSON is loaded at runtime” — implementations still change on both sides.
+Shared **rules and fixtures** for the Kotlin engine and contract tests.
 
 | Item | Role |
 |---|---|
@@ -12,9 +12,8 @@ Shared **rules and fixtures** for both engines and the settings UI. Not “every
 | `defaults.json` | Default sample |
 | `templates.json` | Templates & model-name hints |
 | `language-map.json` | Language ids |
-| `bridge-protocol.md` | Settings UI ↔ host messages |
 | `testdata/**` | HTTP / prompt / cache samples |
 
-When shared semantics change: update here → both engines → tests → `docs/GUIDE` when user-visible.
+When shared semantics change: update here → engine → tests → `docs/GUIDE` when user-visible.
 
 **Never** put real keys, auth headers, private endpoints, or user code in samples.

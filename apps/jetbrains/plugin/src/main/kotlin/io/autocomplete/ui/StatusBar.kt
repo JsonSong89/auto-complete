@@ -308,12 +308,10 @@ class AutoCompleteStatusBarWidget(
                                 refresh()
                             }
                             is MenuItem.OpenSettings -> {
-                                AcUiEntry.openSettings(project)
-                                SettingsWebToolWindowFactory.show(project, AcUiEntry.TAB_CONFIG)
+                                AutoCompleteUi.openSettings(project)
                             }
                             is MenuItem.OpenLogs -> {
-                                AcUiEntry.openLogs(project)
-                                SettingsWebToolWindowFactory.show(project, AcUiEntry.TAB_LOGS)
+                                AutoCompleteUi.openLogs(project)
                             }
                             is MenuItem.ClearCaches -> {
                                 val app = AutoCompleteAppService.getInstance()

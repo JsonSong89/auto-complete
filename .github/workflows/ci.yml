@@ -2,10 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, idea-pure]
     tags: ["v*"]
   pull_request:
-    branches: [main, master]
+    branches: [main, master, idea-pure]
   schedule:
     # Weekly compatibility check against recommended IntelliJ IDEA releases/EAPs.
     - cron: "0 4 * * 1"
@@ -36,7 +36,6 @@ jobs:
           fi
 
           TAG_REF="refs/tags/${GITHUB_REF_NAME}"
-          # Checkout may leave an annotated tag ref peeled to its commit; fetch the tag object explicitly.
           git fetch --force origin "${TAG_REF}:${TAG_REF}"
           TAG_TYPE="$(git cat-file -t "$TAG_REF" 2>/dev/null || true)"
           if [ "$TAG_TYPE" != "tag" ]; then
@@ -70,18 +69,8 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Node 22 for embedded settings UI
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Build settings UI (required for JCEF bundle)
-        run: |
-          npm install
-          npm run build:settings-ui
 
       - name: Unit tests
         run: ./gradlew :core:test :plugin:test --stacktrace
@@ -106,7 +95,6 @@ jobs:
           assert archives, "unsigned plugin ZIP was not produced"
           target = max(archives, key=lambda p: p.stat().st_mtime)
           forbidden = []
-          found_settings_ui = False
           found_plugin_xml = False
           change_notes_text = ""
 
@@ -119,9 +107,6 @@ jobs:
                       continue
                   with ZipFile(BytesIO(outer.read(name))) as jar:
                       entries = set(jar.namelist())
-                      if "settings-ui/index.html" in entries and any(e.startswith("settings-ui/assets/") for e in entries):
-                          found_settings_ui = True
-                          print(f"embedded settings UI verified in {name}")
                       if "META-INF/plugin.xml" in entries:
                           found_plugin_xml = True
                           root = ET.fromstring(jar.read("META-INF/plugin.xml"))
@@ -129,7 +114,6 @@ jobs:
                           change_notes_text = " ".join(re.sub(r"<[^>]+>", " ", raw_notes).split())
 
           assert not forbidden, f"forbidden bundled JAR(s) in ZIP: {forbidden}"
-          assert found_settings_ui, "ZIP is missing packaged settings-ui/index.html or settings-ui/assets/*"
           assert found_plugin_xml, "ZIP is missing META-INF/plugin.xml"
           assert change_notes_text, "META-INF/plugin.xml <change-notes> is empty"
           assert change_notes_text.lower() != "open-source preview build.", (
@@ -152,46 +136,11 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Node 22 for embedded settings UI
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build settings UI (required for JCEF bundle)
-        run: |
-          npm install
-          npm run build:settings-ui
-
       - name: Run IntelliJ Plugin Verifier
         run: ./gradlew :plugin:verifyPlugin --stacktrace
-
-  js:
-    name: JS (core-ts + settings-ui + vscode)
-    needs: [validate-release-tag]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Install
-        run: npm install
-
-      - name: Typecheck JS packages (tsc + vue-tsc)
-        run: npm run typecheck:js
-
-      - name: JS tests (core-ts + settings-ui + vscode)
-        run: npm run test:js
-
-      - name: Build JS packages
-        run: npm run build:js
 
   package-jetbrains:
     name: Package signed JetBrains ZIP
@@ -208,18 +157,8 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Node 22 for embedded settings UI
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Build settings UI (required for JCEF bundle)
-        run: |
-          npm install
-          npm run build:settings-ui
 
       # Distribution ZIP is always signed and only release tags can package it.
       - name: Build and sign plugin ZIP
@@ -241,7 +180,6 @@ jobs:
             ls -la "$DIST" || true
             exit 1
           fi
-          # Keep only the signed archive for upload / Release (no unsigned ZIP).
           find "$DIST" -type f -name '*.zip' ! -name '*-signed.zip' -delete
           echo "Signed ZIP: $SIGNED"
           ls -la "$DIST"
@@ -259,7 +197,6 @@ jobs:
           assert archives, "signed plugin ZIP was not produced"
           target = max(archives, key=lambda p: p.stat().st_mtime)
           forbidden = []
-          found_settings_ui = False
           found_plugin_xml = False
           change_notes_text = ""
 
@@ -272,9 +209,6 @@ jobs:
                       continue
                   with ZipFile(BytesIO(outer.read(name))) as jar:
                       entries = set(jar.namelist())
-                      if "settings-ui/index.html" in entries and any(e.startswith("settings-ui/assets/") for e in entries):
-                          found_settings_ui = True
-                          print(f"embedded settings UI verified in {name}")
                       if "META-INF/plugin.xml" in entries:
                           found_plugin_xml = True
                           root = ET.fromstring(jar.read("META-INF/plugin.xml"))
@@ -282,7 +216,6 @@ jobs:
                           change_notes_text = " ".join(re.sub(r"<[^>]+>", " ", raw_notes).split())
 
           assert not forbidden, f"forbidden bundled JAR(s) in signed ZIP: {forbidden}"
-          assert found_settings_ui, "signed ZIP is missing packaged settings-ui/index.html or settings-ui/assets/*"
           assert found_plugin_xml, "signed ZIP is missing META-INF/plugin.xml"
           assert change_notes_text, "META-INF/plugin.xml <change-notes> is empty"
           assert change_notes_text.lower() != "open-source preview build.", (
@@ -298,39 +231,9 @@ jobs:
           path: apps/jetbrains/plugin/build/distributions/*-signed.zip
           if-no-files-found: error
 
-  package-vscode:
-    name: Package VS Code VSIX
-    needs: [validate-release-tag, js]
-    if: needs.validate-release-tag.outputs.is_main_release_tag == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Install
-        run: npm install
-
-      - name: Build JS packages
-        run: npm run build:js
-
-      - name: Package VS Code extension
-        run: npm run package:vscode
-
-      - name: Upload VSIX distribution
-        uses: actions/upload-artifact@v4
-        with:
-          name: auto-complete-vsix
-          path: apps/vscode/extension/dist-vsix/*.vsix
-          if-no-files-found: error
-
   release:
     name: Publish GitHub Release
-    needs: [validate-release-tag, package-jetbrains, package-vscode]
+    needs: [validate-release-tag, package-jetbrains]
     runs-on: ubuntu-latest
     if: needs.validate-release-tag.outputs.is_main_release_tag == 'true'
     permissions:
@@ -345,12 +248,6 @@ jobs:
           name: auto-complete-zip
           path: release-assets
 
-      - name: Download VSIX artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: auto-complete-vsix
-          path: release-assets
-
       - name: Create or update release and upload packages
         env:
           GH_TOKEN: ${{ github.token }}
@@ -358,19 +255,18 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="${TAG#v}"
-          # Prefer signed JB zip only; fail if missing.
           if ! ls release-assets/*-signed.zip >/dev/null 2>&1; then
             echo "::error::Expected *-signed.zip in release assets"
             ls -la release-assets || true
             exit 1
           fi
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; replacing release assets with latest packages."
-            gh release upload "$TAG" release-assets/*-signed.zip release-assets/*.vsix \
+            echo "Release $TAG already exists; replacing release assets with latest package."
+            gh release upload "$TAG" release-assets/*-signed.zip \
               --repo "$GITHUB_REPOSITORY" \
               --clobber
           else
-            gh release create "$TAG" release-assets/*-signed.zip release-assets/*.vsix \
+            gh release create "$TAG" release-assets/*-signed.zip \
               --repo "$GITHUB_REPOSITORY" \
               --title "Auto Complete $VERSION" \
               --generate-notes
@@ -382,8 +278,6 @@ jobs:
     needs: [validate-release-tag, package-jetbrains]
     runs-on: ubuntu-latest
     if: needs.validate-release-tag.outputs.is_main_release_tag == 'true'
-    # Uncomment for manual approval:
-    # environment: marketplace
     permissions:
       contents: read
     concurrency:
@@ -398,11 +292,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-
-      - name: Set up Node 22 for embedded settings UI
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -427,12 +316,6 @@ jobs:
           fi
           echo "should_publish=true" >> "$GITHUB_OUTPUT"
 
-      - name: Build settings UI
-        if: steps.secrets_check.outputs.should_publish == 'true'
-        run: |
-          npm install
-          npm run build:settings-ui
-
       - name: Build and sign plugin ZIP
         if: steps.secrets_check.outputs.should_publish == 'true'
         env:
@@ -455,7 +338,6 @@ jobs:
           assert archives, "signed plugin ZIP was not produced"
           target = max(archives, key=lambda p: p.stat().st_mtime)
           forbidden = []
-          found_settings_ui = False
           found_plugin_xml = False
           change_notes_text = ""
 
@@ -468,9 +350,6 @@ jobs:
                       continue
                   with ZipFile(BytesIO(outer.read(name))) as jar:
                       entries = set(jar.namelist())
-                      if "settings-ui/index.html" in entries and any(e.startswith("settings-ui/assets/") for e in entries):
-                          found_settings_ui = True
-                          print(f"embedded settings UI verified in {name}")
                       if "META-INF/plugin.xml" in entries:
                           found_plugin_xml = True
                           root = ET.fromstring(jar.read("META-INF/plugin.xml"))
@@ -478,7 +357,6 @@ jobs:
                           change_notes_text = " ".join(re.sub(r"<[^>]+>", " ", raw_notes).split())
 
           assert not forbidden, f"forbidden bundled JAR(s) in signed ZIP: {forbidden}"
-          assert found_settings_ui, "signed ZIP is missing packaged settings-ui/index.html or settings-ui/assets/*"
           assert found_plugin_xml, "signed ZIP is missing META-INF/plugin.xml"
           assert change_notes_text, "META-INF/plugin.xml <change-notes> is empty"
           assert change_notes_text.lower() != "open-source preview build.", (
